@@ -14,7 +14,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -23,12 +23,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Find Gradle project
+        run: |
+          find . -name "build.gradle.kts" -o -name "settings.gradle.kts"
+
       - name: Build plugin
-        run: gradle build
+        run: |
+          cd "$(dirname "$(find . -name settings.gradle.kts -print -quit)")"
+          gradle build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: SoulsSMP-JAR
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
           if-no-files-found: error
